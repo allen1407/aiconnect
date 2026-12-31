@@ -91,6 +91,15 @@ test('a refusal of exactly 300 characters reaches the model whole', async (conte
   assert.equal(error.message, `${PREFIX}${body}`);
 });
 
+test('a cut that falls inside an emoji does not leave half of it', async (context) => {
+  const body = `${'x'.repeat(DETAIL_LENGTH - 1)}\u{1F600}${'y'.repeat(100)}`;
+  const error = await refusalOf((response) => {
+    response.writeHead(403, { 'content-type': 'text/plain' }).end(body);
+  }, context);
+  assert.ok(error.message.isWellFormed(), 'the message holds no half of an emoji');
+  assert.equal(error.message, `${PREFIX}${'x'.repeat(DETAIL_LENGTH - 1)}`);
+});
+
 test('a JSON-RPC error of the server stays whole, however long', async (context) => {
   const message = `Out of stock: ${'the barber is booked. '.repeat(40)}`;
   const error = await refusalOf((response) => {

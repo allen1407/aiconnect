@@ -148,7 +148,9 @@ function shortRefusal(error: unknown): unknown {
     || isJsonRpcError(text)) {
     return error;
   }
-  const message = error.message.slice(0, -text.length) + text.slice(0, REFUSAL_DETAIL_LENGTH);
+  // A cut inside an emoji would leave half of it, which Claude and ChatGPT refuse as a whole request (#2129).
+  const start = text.slice(0, REFUSAL_DETAIL_LENGTH).replace(/\p{Surrogate}$/u, '');
+  const message = error.message.slice(0, -text.length) + start;
   return new SdkHttpError(error.code, message, error.data, { cause: error });
 }
 
